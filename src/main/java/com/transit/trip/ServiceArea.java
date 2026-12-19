@@ -29,4 +29,20 @@ public class ServiceArea {
 
         return distances;
     }
+
+    public static int busiestStop(CityMap map) {
+        int maxLines = 0;
+        int maxId = -1;
+
+        for (int id : map.intersectionIds()) {
+            int lines = map.linesAt(id).size();
+
+            if (lines > maxLines) {
+                maxLines = lines;
+                maxId = id;
+            }
+        }
+
+        return maxId;
+    }
 }
