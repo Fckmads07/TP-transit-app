@@ -45,4 +45,16 @@ public class ServiceArea {
 
         return maxId;
     }
+
+    public static int countReachableIntersections(CityMap map, int[] distances, int k) {
+        int count = 0;
+
+        for (int id : map.intersectionIds()) {
+            if (distances[id] >= 0 && distances[id] <= k) {
+                count++;
+            }
+        }
+
+        return count;
+    }
 }
