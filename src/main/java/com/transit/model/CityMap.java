@@ -125,6 +125,21 @@ public final class CityMap {
         return maxId;
     }
 
+    public int countDeadEnds() {
+        List<Integer> intersections = intersectionIds();
+        int count = 0;
+
+        for (int id : intersections) {
+            if (neighbors(id).length == 1) {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+
+
     public int width() {
         return width;
     }
