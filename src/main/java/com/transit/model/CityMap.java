@@ -108,6 +108,23 @@ public final class CityMap {
         return (double) somme / intersections.size();
     }
 
+    public int mostConnectedIntersection() {
+        List<Integer> intersections = intersectionIds();
+        int maxDegree = -1;
+        int maxId = -1;
+
+        for (int id : intersections) {
+            int degree = neighbors(id).length;
+
+            if (degree > maxDegree) {
+                maxDegree = degree;
+                maxId = id;
+            }
+        }
+
+        return maxId;
+    }
+
     public int width() {
         return width;
     }
