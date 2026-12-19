@@ -92,6 +92,22 @@ public final class CityMap {
     }
 
     // TODO Q5 (★) : degré moyen, intersection la plus connectée, culs-de-sac (listes d'adjacence) — voir docs/QUESTIONS.md
+
+    public double averageDegree() {
+        List<Integer> intersections = intersectionIds();
+        int somme = 0;
+
+        for (int id : intersections) {
+            somme += neighbors(id).length;
+        }
+
+        if (intersections.isEmpty()) {
+            return 0;
+        }
+
+        return (double) somme / intersections.size();
+    }
+
     public int width() {
         return width;
     }
