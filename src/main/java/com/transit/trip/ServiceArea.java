@@ -6,6 +6,8 @@ import java.util.Arrays;
 
 public class ServiceArea {
 
+    public static final int K = 10;
+
     public static int[] distancesFrom(CityMap map, int start) {
 
         int[] distances = new int[map.nodeCount()];
