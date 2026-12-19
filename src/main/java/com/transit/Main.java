@@ -41,17 +41,18 @@ public class Main {
                 map.nodeCount(), map.edges().size(), map.busLines().size(), settings.city().busLines(),
                 (System.nanoTime() - start) / 1_000_000);
 
-        // TODO Q9 (★★) : statistiques des lignes calculées en SQL sur transit.db (SELECT, JOIN, GROUP BY) — voir docs/QUESTIONS.md
-        System.out.println("Degré moyen : " + map.averageDegree());
+        CityMap.GraphStats stats = map.graphStats();
 
-        int maxId = map.mostConnectedIntersection();
+        System.out.println("Degré moyen : " + stats.averageDegree());
 
-        if (maxId != -1) {
-            System.out.println("Intersection la plus connectée : " + maxId);
-            System.out.println("Son degré : " + map.neighbors(maxId).length);
+        if (stats.maxId() != -1) {
+            System.out.println("Intersection la plus connectée : " + stats.maxId());
+            System.out.println("Son degré : " + stats.maxDegree());
         }
 
-        System.out.println("Nombre de culs-de-sac : " + map.countDeadEnds());
+        System.out.println("Nombre de culs-de-sac : " + stats.deadEnds());
+
+        // TODO Q9 (★★) : statistiques des lignes calculées en SQL sur transit.db (SELECT, JOIN, GROUP BY) — voir docs/QUESTIONS.md
 
         Simulation simulation = new Simulation(map, settings);
         simulation.start();

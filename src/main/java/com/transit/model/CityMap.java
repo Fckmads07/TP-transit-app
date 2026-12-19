@@ -91,54 +91,41 @@ public final class CityMap {
         return Map.copyOf(index);
     }
 
-    // TODO Q5 (★) : degré moyen, intersection la plus connectée, culs-de-sac (listes d'adjacence) — voir docs/QUESTIONS.md
+    // FAIT Q5 (★) : degré moyen, intersection la plus connectée, culs-de-sac (listes d'adjacence) — voir docs/QUESTIONS.md
 
-    public double averageDegree() {
+    public record GraphStats(double averageDegree, int maxId, int maxDegree, int deadEnds) {}
+
+    public GraphStats graphStats() {
         List<Integer> intersections = intersectionIds();
+
         int somme = 0;
-
-        for (int id : intersections) {
-            somme += neighbors(id).length;
-        }
-
-        if (intersections.isEmpty()) {
-            return 0;
-        }
-
-        return (double) somme / intersections.size();
-    }
-
-    public int mostConnectedIntersection() {
-        List<Integer> intersections = intersectionIds();
         int maxDegree = -1;
         int maxId = -1;
+        int count = 0;
 
         for (int id : intersections) {
             int degree = neighbors(id).length;
+
+            somme += degree;
 
             if (degree > maxDegree) {
                 maxDegree = degree;
                 maxId = id;
             }
-        }
 
-        return maxId;
-    }
-
-    public int countDeadEnds() {
-        List<Integer> intersections = intersectionIds();
-        int count = 0;
-
-        for (int id : intersections) {
-            if (neighbors(id).length == 1) {
+            if (degree == 1) {
                 count++;
             }
         }
 
-        return count;
+        double average = 0;
+
+        if (!intersections.isEmpty()) {
+            average = (double) somme / intersections.size();
+        }
+
+        return new GraphStats(average, maxId, maxDegree, count);
     }
-
-
 
     public int width() {
         return width;
