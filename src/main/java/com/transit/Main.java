@@ -42,6 +42,17 @@ public class Main {
                 (System.nanoTime() - start) / 1_000_000);
 
         // TODO Q9 (★★) : statistiques des lignes calculées en SQL sur transit.db (SELECT, JOIN, GROUP BY) — voir docs/QUESTIONS.md
+        System.out.println("Degré moyen : " + map.averageDegree());
+
+        int maxId = map.mostConnectedIntersection();
+
+        if (maxId != -1) {
+            System.out.println("Intersection la plus connectée : " + maxId);
+            System.out.println("Son degré : " + map.neighbors(maxId).length);
+        }
+
+        System.out.println("Nombre de culs-de-sac : " + map.countDeadEnds());
+
         Simulation simulation = new Simulation(map, settings);
         simulation.start();
 
