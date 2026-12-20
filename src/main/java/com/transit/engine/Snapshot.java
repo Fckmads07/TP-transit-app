@@ -89,7 +89,8 @@ public record Snapshot(long tick, List<VehicleView> vehicles, List<CustomerView>
                 metrics.averageTripPriceCents(),
                 averageBusOccupancy,
                 busiestBus,
-                Map.copyOf(waitingByLine)
+                Map.copyOf(waitingByLine),
+                metrics.dispatched()
         );
 
         return new Snapshot(tick, vehicles, waiting, stats, System.nanoTime(), tickPeriodNanos, recentEvents);
@@ -114,6 +115,6 @@ public record Snapshot(long tick, List<VehicleView> vehicles, List<CustomerView>
                         double averageWaitMinutes, double averageTripMinutes, int fullBuses,
                         long busFares, long busRevenueCents, long uberFares, long uberRevenueCents,
                         double averageTripPriceCents, double averageBusOccupancy, BusiestBus busiestBus,
-                        Map<Integer, Integer> waitingByLine) {
+                        Map<Integer, Integer> waitingByLine, long dispatched) {
     }
 }

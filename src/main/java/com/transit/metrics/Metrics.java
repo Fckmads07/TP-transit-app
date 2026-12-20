@@ -17,6 +17,7 @@ public final class Metrics {
     private final LongAdder totalWaitTicks = new LongAdder();
     private final LongAdder totalTripTicks = new LongAdder();
     private final LongAdder transfers = new LongAdder();
+    private final LongAdder dispatched = new LongAdder();
     private final LongAdder busFares = new LongAdder();
     private final LongAdder busRevenueCents = new LongAdder();
     private final LongAdder uberFares = new LongAdder();
@@ -53,6 +54,11 @@ public final class Metrics {
         uberRevenueCents.add(cents);
     }
 
+    /** Clients attribués à un Uber par le dispatcher central (Q12). */
+    public void recordDispatched(long count) {
+        dispatched.add(count);
+    }
+
     public void recordTransfer() {
         transfers.increment();
     }
@@ -77,6 +83,10 @@ public final class Metrics {
     /** Trajet porte-à-porte moyen (attentes + courses + correspondances), en minutes simulées. */
     public double averageTripMinutes() {
         return average(totalTripTicks.sum(), delivered.sum());
+    }
+
+    public long dispatched() {
+        return dispatched.sum();
     }
 
     public long transfers() {

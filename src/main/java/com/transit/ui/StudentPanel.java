@@ -60,6 +60,10 @@ class StudentPanel extends JPanel {
         // FAIT Q2 : clients en attente par ligne, triées par numéro
         new TreeMap<>(stats.waitingByLine()).forEach((line, count) ->
                 lines.add("Ligne " + line + " : " + count + (count == 1 ? " client" : " clients")));
+        // FAIT Q12 : clients attribués par le dispatcher central (mode fleet.uberDispatch = central)
+        if (stats.dispatched() > 0) {
+            lines.add("Dispatcher : " + stats.dispatched() + " attributions");
+        }
         // FAIT Q3 : taux d'occupation moyen des bus et bus le plus chargé
         long occupancyPercent = Math.round(stats.averageBusOccupancy() * 100.0);
         String busiestText = stats.busiestBus() == null
