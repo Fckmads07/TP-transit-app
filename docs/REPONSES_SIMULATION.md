@@ -33,6 +33,35 @@ Relevés dans la fenêtre de la simulation.
   fortement (891 clients).
 - `flotte-uber` : voir `REPONSES_Q3_Q6_Q11.md`, question Q6.
 
+**Compléments ajoutés par Madhav Ramdin** (mesurés sans la fenêtre, à 16:00, voir la méthode en
+section 2) :
+
+- **gros-bus — capacité minimale et recettes.** Capacité testée sur la ville par défaut :
+
+  | Places par bus | Attente moyenne | En attente (bus) | Occupation moyenne | Recettes bus |
+  |----------------|-----------------|------------------|--------------------|--------------|
+  | 5 | 29,5 min | 35 | 16 % | 1 060,50 $ |
+  | 8 | 23,3 min | 34 | 12 % | 1 001,00 $ |
+  | 12 | 24,3 min | 24 | 9 % | 1 071,00 $ |
+  | 20 | 24,8 min | 26 | 5 % | 1 064,00 $ |
+  | 40 | 23,6 min | 26 | 2 % | 1 071,00 $ |
+
+  La capacité minimale qui stabilise l'attente est d'environ **8 places** : au-delà, l'attente reste
+  ≈ 24 min (les écarts sont dans la marge de variabilité). Les **recettes bus ne changent pas**
+  (≈ 1 000 à 1 070 $), parce que le nombre de clients ne dépend pas de la taille des bus. Des bus de
+  40 places remplis à 2 % coûtent plus cher pour les mêmes recettes : ce n'est pas un bon investissement.
+- **stress-test — ce qui ralentit.** Chaque Uber libre appelle `Uber.claimNearestRequest`, qui **trie
+  toutes les demandes ouvertes** par distance (O(n log n) pour n demandes). Avec 40 Uber et une file de
+  plusieurs centaines de clients, ce tri est refait à chaque tick par chaque Uber libre : le travail
+  grossit avec la file. Sans la fenêtre, le calcul tombe à ≈ 2 800 ticks/s, contre ≈ 8 000 pour les
+  autres scénarios.
+- **stress-test — la mémoire.** Elle n'a pas été mesurée. Mais chaque client en attente reste dans la
+  liste `customers` de la simulation, donc la mémoire grossit avec la file (891 clients en attente d'un
+  Uber dans le relevé de Beni).
+- **sans-uber — rythme du moteur.** Le relevé de 0,0 ticks/s correspond probablement à une simulation
+  en pause. Sans la fenêtre, ce scénario calcule ≈ 8 700 ticks/s ; il n'a pas été remesuré dans la
+  fenêtre.
+
 ## 2. Partie de Madhav Ramdin
 
 ### Comment les chiffres ont été obtenus
