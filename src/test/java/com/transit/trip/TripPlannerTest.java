@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TripPlannerTest {
@@ -77,5 +79,13 @@ class TripPlannerTest {
         List<Integer> lineStops = line.nodeIds().stream().filter(map::isStop).toList();
         int a = lineStops.get(0), b = lineStops.get(1);
         assertEquals(List.of(new BusRide(line.number(), a, b)), planner.planByBus(a, b));
+    }
+
+    @Test
+    void secondCallReturnsTheCachedImmutableResult() {
+        TripPlanner planner = new TripPlanner(TestMaps.cross(), TRANSFER_MINUTES);
+        List<BusRide> first = planner.planByBus(0, 6);
+        assertSame(first, planner.planByBus(0, 6)); // même objet : Dijkstra n'a pas été relancé
+        assertThrows(UnsupportedOperationException.class, () -> first.add(new BusRide(5, 0, 3)));
     }
 }
