@@ -20,7 +20,9 @@ public record Settings(long seed, City city, Fleet fleet, Customers customers, F
     /** Stratégie d'attribution des demandes Uber (Q6). */
     public enum UberDispatch {
         NEAREST,
-        FIFO;
+        FIFO,
+        /** Le Dispatcher central apparie Uber et clients (Q12). */
+        CENTRAL;
 
         public static UberDispatch parse(String raw) {
             if (raw == null || raw.isBlank()) {
@@ -29,8 +31,9 @@ public record Settings(long seed, City city, Fleet fleet, Customers customers, F
             return switch (raw.trim().toLowerCase()) {
                 case "nearest" -> NEAREST;
                 case "fifo" -> FIFO;
+                case "central" -> CENTRAL;
                 default -> throw new IllegalArgumentException(
-                        "fleet.uberDispatch = " + raw + " : valeurs attendues [nearest, fifo]");
+                        "fleet.uberDispatch = " + raw + " : valeurs attendues [nearest, fifo, central]");
             };
         }
     }
