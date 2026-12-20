@@ -13,6 +13,7 @@ import java.awt.Component;
 import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeMap;
 
 /**
  * La boîte « Vos fonctionnalités » du tableau de bord : c'est ici que les questions de
@@ -54,10 +55,12 @@ class StudentPanel extends JPanel {
 
     void refresh(Snapshot snapshot) {
         List<String> lines = new ArrayList<>();
-        // TODO Q1 : plus longue attente avant de monter
-        // TODO Q2 : clients en attente, ligne par ligne
-        // FAIT Q3 : taux d'occupation moyen des bus et bus le plus chargé
         Snapshot.Stats stats = snapshot.stats();
+        // TODO Q1 : plus longue attente avant de monter
+        // FAIT Q2 : clients en attente par ligne, triées par numéro
+        new TreeMap<>(stats.waitingByLine()).forEach((line, count) ->
+                lines.add("Ligne " + line + " : " + count + (count == 1 ? " client" : " clients")));
+        // FAIT Q3 : taux d'occupation moyen des bus et bus le plus chargé
         long occupancyPercent = Math.round(stats.averageBusOccupancy() * 100.0);
         String busiestText = stats.busiestBus() == null
                 ? "aucun"
