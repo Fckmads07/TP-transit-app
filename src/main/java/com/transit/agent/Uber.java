@@ -70,6 +70,9 @@ public final class Uber implements Agent {
     }
 
     private void claimRequest() {
+        if (dispatch == Settings.UberDispatch.CENTRAL) {
+            return; // c'est le Dispatcher qui attribue les clients
+        }
         if (dispatch == Settings.UberDispatch.FIFO) {
             for (Customer candidate : requests.fifoSnapshot()) {
                 if (tryAssign(candidate)) {
@@ -94,6 +97,15 @@ public final class Uber implements Agent {
                 return;
             }
         }
+    }
+
+    /**
+     * Reçoit un client attribué par le {@code Dispatcher}.
+     *
+     * @return false si l'Uber n'est pas libre ou si le client a déjà été réservé
+     */
+    public boolean assign(Customer candidate) {
+        return customer == null && tryAssign(candidate);
     }
 
     private boolean tryAssign(Customer candidate) {
