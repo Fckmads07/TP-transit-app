@@ -17,11 +17,32 @@ import java.util.Properties;
  */
 public record Settings(long seed, City city, Fleet fleet, Customers customers, Fares fares, int ticksPerSecond) {
 
+    /** Stratégie d'attribution des demandes Uber (Q6). */
+    public enum UberDispatch {
+        NEAREST,
+        FIFO;
+
+        public static UberDispatch parse(String raw) {
+            if (raw == null || raw.isBlank()) {
+                throw new IllegalArgumentException("Clé manquante : fleet.uberDispatch");
+            }
+            return switch (raw.trim().toLowerCase()) {
+                case "nearest" -> NEAREST;
+                case "fifo" -> FIFO;
+                default -> throw new IllegalArgumentException(
+                        "fleet.uberDispatch = " + raw + " : valeurs attendues [nearest, fifo]");
+            };
+        }
+    }
+
     /** Changer l'une de ces valeurs régénère la carte. */
     public record City(int width, int height, double intersectionSpacing, int busLines) {
     }
 
-    public record Fleet(int busesPerLine, int busCapacity, int ubers) {
+    public record Fleet(int busesPerLine, int busCapacity, int ubers, UberDispatch uberDispatch) {
+        public Fleet(int busesPerLine, int busCapacity, int ubers) {
+            this(busesPerLine, busCapacity, ubers, UberDispatch.NEAREST);
+        }
     }
 
     /**
@@ -90,7 +111,8 @@ public record Settings(long seed, City city, Fleet fleet, Customers customers, F
                 new Fleet(
                         (int) keys.integer("fleet.busesPerLine", 1, 10),
                         (int) keys.integer("fleet.busCapacity", 1, 100),
-                        (int) keys.integer("fleet.ubers", 0, 100)),
+                        (int) keys.integer("fleet.ubers", 0, 100),
+                        UberDispatch.parse(p.getProperty("fleet.uberDispatch"))),
                 new Customers(
                         keys.decimal("customers.perMinute", 0, 100),
                         (int) keys.integer("customers.spawnEveryTicks", 1, 600),
