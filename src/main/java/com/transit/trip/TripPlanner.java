@@ -6,6 +6,8 @@ import com.transit.trip.BusNetwork.Boarding;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Planifie les trajets des clients.
@@ -13,12 +15,18 @@ import java.util.List;
  * <p>En bus : Dijkstra sur le {@link BusNetwork}, puis les arrêts consécutifs sur une même ligne sont
  * regroupés en {@link BusRide} : une par ligne empruntée.
  *
- * <p>Immuable une fois construit : on peut l'appeler depuis n'importe quel thread.
+ * <p>Les trajets déjà calculés sont gardés en mémoire. On peut l'appeler depuis n'importe quel thread.
  */
 public final class TripPlanner {
 
     private final CityMap map;
     private final BusNetwork graph;
+
+    /** La clé du cache : un départ et une arrivée. */
+    private record StopPair(int origin, int destination) { }
+
+    /** Le cache. ConcurrentHashMap, parce que plusieurs threads l'utilisent en même temps. */
+    private final Map<StopPair, List<BusRide>> cache = new ConcurrentHashMap<>();
 
     /**
      * @param transferMinutes attente estimée à une correspondance, qui fait coûter du temps aux changements de ligne
@@ -28,7 +36,7 @@ public final class TripPlanner {
         this.graph = new BusNetwork(map, transferMinutes);
     }
 
-    // TODO Q7 (★★) : mémoriser les itinéraires déjà calculés (cache HashMap) — voir docs/QUESTIONS.md
+    // FAIT Q7 (★★) : cache des itinéraires déjà calculés (HashMap)
     /**
      * @return les courses en bus les plus rapides de {@code origin} à {@code destination} (deux arrêts), ou
      *         une liste vide si c'est le même arrêt, si ce ne sont pas des arrêts, ou s'ils ne sont pas reliés
@@ -37,9 +45,10 @@ public final class TripPlanner {
         if (origin == destination || !map.isStop(origin) || !map.isStop(destination)) {
             return List.of();
         }
-        return ShortestPath.find(graph.boardingsAt(origin), b -> b.stop() == destination, graph::steps)
-                .map(path -> toRides(path.nodes()))
-                .orElse(List.of());
+        return cache.computeIfAbsent(new StopPair(origin, destination), pair ->
+                ShortestPath.find(graph.boardingsAt(origin), b -> b.stop() == destination, graph::steps)
+                        .map(path -> List.copyOf(toRides(path.nodes())))
+                        .orElse(List.of()));
     }
 
     /**
