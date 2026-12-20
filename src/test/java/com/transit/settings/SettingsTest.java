@@ -55,4 +55,19 @@ class SettingsTest {
             assertEquals(onDisk, Set.copyOf(Scenarios.BUNDLED), "Scenarios.BUNDLED doit lister chaque fichier de scenarios/");
         }
     }
+
+    @Test
+    void uberDispatchCanBeOverriddenToFifo(@TempDir Path dir) throws IOException {
+        Path scenario = Files.writeString(dir.resolve("s.properties"), "fleet.uberDispatch = fifo\n");
+        Settings settings = Settings.load(scenario);
+        assertEquals(Settings.UberDispatch.FIFO, settings.fleet().uberDispatch());
+        assertEquals(Settings.UberDispatch.NEAREST, Settings.defaults().fleet().uberDispatch());
+    }
+
+    @Test
+    void invalidUberDispatchIsRefusedWithTheKeyName(@TempDir Path dir) throws IOException {
+        Path scenario = Files.writeString(dir.resolve("s.properties"), "fleet.uberDispatch = invalid\n");
+        var error = assertThrows(IllegalArgumentException.class, () -> Settings.load(scenario));
+        assertTrue(error.getMessage().contains("fleet.uberDispatch"), error.getMessage());
+    }
 }
