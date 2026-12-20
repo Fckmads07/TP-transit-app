@@ -1,6 +1,6 @@
 # Troncature et ordre de `EventLog.drain()` sous forte charge
 
-**Trouvé par** : Équipe CarNBus — **Corrigé par** : Équipe CarNBus — **Commit de la correction** : `<hash-du-commit>`
+**Trouvé par** : Équipe CarNBus — **Corrigé par** : Équipe CarNBus — **Commit de la correction** : `<6f59803>`
 
 ## Symptôme
 Lorsque plusieurs threads publient simultanément des événements dans `EventLog` pendant un tick chargé (ex. vitesse ×16), l'historique récupéré après `drain()` peut dépasser 10 entrées, perdre les événements les plus récents ou inverser l'ordre d'affichage dans `StudentPanel`.
