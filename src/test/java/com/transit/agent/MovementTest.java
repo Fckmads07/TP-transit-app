@@ -48,4 +48,12 @@ class MovementTest {
         movement.step();
         assertThrows(IllegalStateException.class, () -> movement.headTo(0));
     }
+
+    @Test
+    void previousPositionEqualsCurrentPositionWhenIdle() {
+        movement.step();
+        movement.step();
+        assertEquals(movement.x(), movement.previousX(), 1e-9);
+        assertEquals(movement.y(), movement.previousY(), 1e-9);
+    }
 }
