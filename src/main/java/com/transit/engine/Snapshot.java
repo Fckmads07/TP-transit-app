@@ -11,7 +11,9 @@ import com.transit.trip.BusRide;
 import com.transit.trip.UberRide;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * État immuable du monde, publié par le moteur après chaque tick.
@@ -40,15 +42,20 @@ public record Snapshot(long tick, List<VehicleView> vehicles, List<CustomerView>
         ubers.forEach(u -> vehicles.add(u.view()));
 
         List<CustomerView> waiting = new ArrayList<>();
+        Map<Integer, Integer> waitingByLine = new HashMap<>();
         long inTransit = 0;
         for (Customer c : customers) {
             if (c.isWaiting()) {
-                waiting.add(view(c));
+                CustomerView view = view(c);
+                waiting.add(view);
+                if (view.mode() == CustomerView.Mode.BUS) {
+                    waitingByLine.merge(view.line(), 1, Integer::sum);
+                }
             } else if (c.state() == Customer.State.IN_TRANSIT) {
                 inTransit++;
             }
         }
-        // TODO Q2 (★) : compter les clients en attente par ligne (Map<Integer, Integer>) — voir docs/QUESTIONS.md
+        // FAIT Q2 (★) : clients en attente par ligne (voir la boucle plus haut)
         // FAIT Q3 (★) : taux d'occupation moyen des bus et bus le plus chargé
         long totalPassengers = 0;
         long totalCapacity = 0;
@@ -81,7 +88,8 @@ public record Snapshot(long tick, List<VehicleView> vehicles, List<CustomerView>
                 metrics.uberRevenueCents(),
                 metrics.averageTripPriceCents(),
                 averageBusOccupancy,
-                busiestBus
+                busiestBus,
+                Map.copyOf(waitingByLine)
         );
 
         return new Snapshot(tick, vehicles, waiting, stats, System.nanoTime(), tickPeriodNanos, recentEvents);
@@ -105,6 +113,7 @@ public record Snapshot(long tick, List<VehicleView> vehicles, List<CustomerView>
     public record Stats(long spawned, long waiting, long inTransit, long delivered, long transfers,
                         double averageWaitMinutes, double averageTripMinutes, int fullBuses,
                         long busFares, long busRevenueCents, long uberFares, long uberRevenueCents,
-                        double averageTripPriceCents, double averageBusOccupancy, BusiestBus busiestBus) {
+                        double averageTripPriceCents, double averageBusOccupancy, BusiestBus busiestBus,
+                        Map<Integer, Integer> waitingByLine) {
     }
 }
