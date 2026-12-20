@@ -21,19 +21,6 @@ import java.util.concurrent.locks.LockSupport;
 /**
  * Le moteur de simulation : possède tous les agents et les fait avancer sur un thread dédié,
  * à un rythme fixe ({@code engine.ticksPerSecond} du scénario en ×1).
- *
- * <p>Chaque tick se déroule en quatre phases :
- * <ol>
- *   <li>les <b>bus</b> avancent, un par un, sur le thread du moteur ;</li>
- *   <li>les <b>Uber</b> agissent <b>en parallèle</b> : les libres se disputent les clients en attente (race n° 2) ;</li>
- *   <li>les <b>clients</b> réagissent <b>en parallèle</b> : montées et descentes se disputent les places
- *       des bus et les compteurs (races n° 1 et 3) ;</li>
- *   <li><b>bilan</b>, de retour sur le thread du moteur : les clients arrivés partent, de nouveaux
- *       apparaissent, et un {@link Snapshot} immuable est publié.</li>
- * </ol>
- *
- * <p>Les autres threads (l'EDT de Swing) ne font que lire le dernier snapshot et basculer les
- * commandes volatiles (vitesse, pause, heure de pointe).
  */
 public final class Simulation implements Runnable {
 
@@ -46,12 +33,14 @@ public final class Simulation implements Runnable {
     private final BusStops busStops = new BusStops();
     private final Metrics metrics = new Metrics();
     private final UberRequests uberRequests = new UberRequests();
+    private final EventLog eventLog = new EventLog();
     private final CustomerSpawner spawner;
 
     private final int ticksPerSecond;
     private final Fares fares;
     private long tick;
     private int nextCustomerId;
+    private List<EventLog.Event> recentEvents = List.of();
     private volatile int speed = 1;
     private volatile boolean paused;
     private volatile Snapshot snapshot;
@@ -64,7 +53,7 @@ public final class Simulation implements Runnable {
         List<Integer> intersections = map.intersectionIds();
         for (int i = 1; i <= settings.fleet().ubers(); i++) {
             int start = intersections.get(random.nextInt(intersections.size()));
-            ubers.add(new Uber("UBER-" + i, map, start, random, uberRequests));
+            ubers.add(new Uber("UBER-" + i, map, start, random, uberRequests, settings.fleet().uberDispatch()));
         }
         TripPlanner planner = new TripPlanner(map, settings.customers().transferMinutes());
         spawner = new CustomerSpawner(map, planner, random, settings.customers());
@@ -122,24 +111,24 @@ public final class Simulation implements Runnable {
         ubers.parallelStream().forEach(u -> u.update(tick));
 
         // 3. Clients (en parallèle), en deux temps : tout le monde descend, puis tout le monde monte.
-        //    parallelStream() ne rend la main qu'une fois tous les clients traités.
         // TODO Q13 (★★★) : remplacer parallelStream par un ExecutorService (invokeAll) — voir docs/QUESTIONS.md
         customers.parallelStream().forEach(c -> c.getOffIfArrived(tick));
         customers.parallelStream().forEach(c -> c.boardIfPossible(tick));
 
         // 4. Bilan (un par un)
         // TODO Q8 (★★) : retirer les clients qui abandonnent, avec une PriorityQueue triée par échéance — voir docs/QUESTIONS.md
-        // TODO Q11 (★★★) : vider le journal des événements (ConcurrentLinkedQueue) et garder les 10 derniers — voir docs/QUESTIONS.md
+        // FAIT Q11 (★★★) : vider le journal des événements (ConcurrentLinkedQueue) et garder les 10 derniers
+        recentEvents = eventLog.drain();
         customers.removeIf(c -> c.state() == Customer.State.ARRIVED);
         for (List<Ride> trip : spawner.nextTrips()) {
-            customers.add(new Customer(nextCustomerId++, trip, tick, busStops, metrics, fares));
+            customers.add(new Customer(nextCustomerId++, trip, tick, busStops, metrics, fares, eventLog));
             metrics.recordSpawn();
         }
         publishSnapshot();
     }
 
     private void publishSnapshot() {
-        snapshot = Snapshot.capture(tick, buses, ubers, customers, metrics, tickPeriodNanos());
+        snapshot = Snapshot.capture(tick, buses, ubers, customers, metrics, tickPeriodNanos(), recentEvents);
     }
 
     private long tickPeriodNanos() {

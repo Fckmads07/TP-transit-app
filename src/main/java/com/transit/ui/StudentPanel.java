@@ -1,5 +1,6 @@
 package com.transit.ui;
 
+import com.transit.engine.EventLog;
 import com.transit.engine.Snapshot;
 
 import javax.swing.BorderFactory;
@@ -14,10 +15,6 @@ import java.util.List;
 /**
  * La boîte « Vos fonctionnalités » du tableau de bord : c'est ici que les questions de
  * développement affichent leurs résultats (voir {@code docs/QUESTIONS.md}).
- *
- * <p>Pour afficher quelque chose : ajoutez une ligne à la liste dans {@link #refresh(Snapshot)}.
- * Si une donnée n'est pas encore dans le {@link Snapshot}, ajoutez-la d'abord dans
- * {@code Snapshot.capture} (thread du moteur), puis lisez-la ici (thread de l'interface).
  */
 class StudentPanel extends JPanel {
 
@@ -53,7 +50,11 @@ class StudentPanel extends JPanel {
         // TODO Q8 : nombre de clients qui ont abandonné
         // TODO Q9 : statistiques des lignes calculées en SQL (ou dans la console)
         // TODO Q10 : nombre d'intersections dans la zone de K minutes autour de l'arrêt le plus desservi
-        // TODO Q11 : les 10 derniers événements, le plus récent en haut
+        // FAIT Q11 : les 10 derniers événements, le plus récent en haut
+        for (EventLog.Event event : snapshot.recentEvents()) {
+            lines.add("[t=" + event.tick() + "] " + event.text());
+        }
+
         show(lines.isEmpty() ? List.of(EMPTY) : lines);
     }
 
