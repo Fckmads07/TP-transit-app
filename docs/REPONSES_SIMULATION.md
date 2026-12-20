@@ -59,8 +59,9 @@ section 2) :
   liste `customers` de la simulation, donc la mémoire grossit avec la file (891 clients en attente d'un
   Uber dans le relevé de Beni).
 - **sans-uber — rythme du moteur.** Le relevé de 0,0 ticks/s correspond probablement à une simulation
-  en pause. Sans la fenêtre, ce scénario calcule ≈ 8 700 ticks/s ; il n'a pas été remesuré dans la
-  fenêtre.
+  en pause. Remesuré **dans la fenêtre**, en ×16, de 06:00 à 16:00 : **≈ 320 ticks/s**, soit le rythme
+  visé (20 × 16) ; le moteur tient. (Sans la fenêtre, le calcul seul atteint ≈ 8 700 ticks/s.) Mesure
+  faite sur l'ordinateur de Madhav : le rythme dépend de la machine.
 
 ## 2. Partie de Madhav Ramdin
 
