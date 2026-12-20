@@ -2,7 +2,10 @@ package com.transit.agent;
 
 import com.transit.trip.UberRide;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
 import java.util.List;
 
 /**
@@ -14,8 +17,9 @@ import java.util.List;
 public final class UberRequests {
 
     private List<Customer> open = List.of();
+    private Deque<Customer> fifoQueue = new ArrayDeque<>();
 
-    // TODO Q6 (★★) : stratégie « premier arrivé, premier servi » avec une file (ArrayDeque) — voir docs/QUESTIONS.md
+    // FAIT Q6 (★★) : stratégie « premier arrivé, premier servi » avec une file (ArrayDeque)
     public void refresh(List<Customer> customers) {
         List<Customer> requests = new ArrayList<>();
         for (Customer c : customers) {
@@ -23,10 +27,23 @@ public final class UberRequests {
                 requests.add(c);
             }
         }
-        open = requests;
+        open = List.copyOf(requests);
+
+        List<Customer> byArrival = new ArrayList<>(requests);
+        byArrival.sort(Comparator.comparingLong(Customer::waitingSince).thenComparingInt(Customer::id));
+        Deque<Customer> queue = new ArrayDeque<>(byArrival.size());
+        for (Customer c : byArrival) {
+            queue.addLast(c);
+        }
+        fifoQueue = queue;
     }
 
     public List<Customer> open() {
         return open;
+    }
+
+    /** Retourne les demandes triées FIFO (du plus ancien au plus récent) pour la phase parallèle. */
+    public List<Customer> fifoSnapshot() {
+        return List.copyOf(fifoQueue);
     }
 }

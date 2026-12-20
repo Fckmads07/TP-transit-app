@@ -1,5 +1,6 @@
 package com.transit.ui;
 
+import com.transit.engine.EventLog;
 import com.transit.engine.Snapshot;
 import com.transit.model.CityMap;
 import com.transit.trip.ServiceArea;
@@ -16,10 +17,6 @@ import java.util.List;
 /**
  * La boîte « Vos fonctionnalités » du tableau de bord : c'est ici que les questions de
  * développement affichent leurs résultats (voir {@code docs/QUESTIONS.md}).
- *
- * <p>Pour afficher quelque chose : ajoutez une ligne à la liste dans {@link #refresh(Snapshot)}.
- * Si une donnée n'est pas encore dans le {@link Snapshot}, ajoutez-la d'abord dans
- * {@code Snapshot.capture} (thread du moteur), puis lisez-la ici (thread de l'interface).
  */
 class StudentPanel extends JPanel {
 
@@ -59,12 +56,23 @@ class StudentPanel extends JPanel {
         List<String> lines = new ArrayList<>();
         // TODO Q1 : plus longue attente avant de monter
         // TODO Q2 : clients en attente, ligne par ligne
-        // TODO Q3 : taux d'occupation moyen des bus et bus le plus chargé
+        // FAIT Q3 : taux d'occupation moyen des bus et bus le plus chargé
+        Snapshot.Stats stats = snapshot.stats();
+        long occupancyPercent = Math.round(stats.averageBusOccupancy() * 100.0);
+        String busiestText = stats.busiestBus() == null
+                ? "aucun"
+                : stats.busiestBus().id() + " (" + stats.busiestBus().passengers() + "/" + stats.busiestBus().capacity() + ")";
+        lines.add("Occupation moyenne : " + occupancyPercent + " % — plus chargé : " + busiestText);
+
         // TODO Q8 : nombre de clients qui ont abandonné
         // TODO Q9 : statistiques des lignes calculées en SQL (ou dans la console)
-        // FAIT Q10 : nombre d'intersections dans la zone de K minutes autour de l'arrêt le plus desservi
+// FAIT Q10 : nombre d'intersections dans la zone de K minutes autour de l'arrêt le plus desservi
         lines.add(serviceAreaText);
-        // TODO Q11 : les 10 derniers événements, le plus récent en haut
+
+// FAIT Q11 : les 10 derniers événements, le plus récent en haut
+        for (EventLog.Event event : snapshot.recentEvents()) {
+            lines.add("[t=" + event.tick() + "] " + event.text());
+        }
         show(lines.isEmpty() ? List.of(EMPTY) : lines);
     }
 
